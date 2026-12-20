@@ -1,24 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { draftComplaint } from "./api.js";
+import { draftComplaint, rememberComplaint } from "./api.js";
 import ComplaintInput from "./components/ComplaintInput.jsx";
 import ResultCard from "./components/ResultCard.jsx";
 import SkylineScene from "./components/SkylineScene.jsx";
+import GarbageScene from "./components/GarbageScene.jsx";
 import Stages from "./components/Stages.jsx";
+import TrackPage from "./components/TrackPage.jsx";
 import { burst, setMode } from "./fx.js";
 
-const HKEY = "abhijog.history";
 const MKEY = "abhijog.particles";
-
-function loadHistory() {
-  try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch { return []; }
-}
 
 export default function App() {
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState(0);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
-  const [history, setHistory] = useState(loadHistory);
+  const [view, setView] = useState("home");
+  const [trackId, setTrackId] = useState("");
   const [still, setStill] = useState(() => {
     try { return localStorage.getItem(MKEY) === "off"; } catch { return false; }
   });
@@ -36,6 +34,12 @@ export default function App() {
     try { localStorage.setItem(MKEY, next ? "off" : "on"); } catch { /* ignore */ }
   }
 
+  function openTrack(id = "") {
+    setTrackId(id);
+    setView("track");
+    window.scrollTo({ top: 0 });
+  }
+
   async function onSubmit(text) {
     setLoading(true);
     setError("");
@@ -47,10 +51,14 @@ export default function App() {
       const data = await draftComplaint(text);
       setResult(data);
       burst();
-      const item = { id: Date.now(), summary: data.issue_summary || text.slice(0, 60), data };
-      const next = [item, ...history].slice(0, 5);
-      setHistory(next);
-      try { localStorage.setItem(HKEY, JSON.stringify(next)); } catch { /* ignore */ }
+      // keep the private key on this device so it can send and update this complaint later
+      rememberComplaint({
+        tracking_id: data.tracking_id,
+        manage_key: data.manage_key,
+        summary: data.issue_summary || text.slice(0, 60),
+        department_name: data.department.authority,
+        created_at: new Date().toISOString(),
+      });
     } catch (e) {
       setError(e.message);
     } finally {
@@ -71,6 +79,7 @@ export default function App() {
   return (
     <>
       <SkylineScene still={still} />
+      <GarbageScene still={still} />
       <button className="ghost motion" aria-pressed={!still} onClick={toggleMotion}>
         {still ? "Animation off" : "Animation on"}
       </button>
@@ -84,25 +93,30 @@ export default function App() {
           </p>
         </header>
 
-        <ComplaintInput onSubmit={onSubmit} loading={loading} />
+        <nav className="topnav" aria-label="Pages">
+          <button className="ghost" aria-pressed={view === "home"} onClick={() => setView("home")}>New complaint</button>
+          <button className="ghost" aria-pressed={view === "track"} onClick={() => openTrack("")}>Track a complaint</button>
+        </nav>
 
-        {loading && <Stages stage={stage} />}
-        {error && <p className="status error" role="alert">{error}</p>}
-        <div ref={resultRef} className="result-anchor">
-          {result && <ResultCard data={result} onReset={() => { setResult(null); window.scrollTo({ top: 0 }); }} />}
-        </div>
+        {view === "track" ? (
+          <TrackPage key={trackId} initialId={trackId} onNew={() => setView("home")} />
+        ) : (
+          <>
+            <ComplaintInput onSubmit={onSubmit} loading={loading} />
 
-        {history.length > 0 && !loading && (
-          <section className="recent">
-            <p className="label">Recent complaints</p>
-            <ul>
-              {history.map((h) => (
-                <li key={h.id}>
-                  <button className="chip" onClick={() => { setResult(h.data); burst(); }}>{h.summary}</button>
-                </li>
-              ))}
-            </ul>
-          </section>
+            {loading && <Stages stage={stage} />}
+            {error && <p className="status error" role="alert">{error}</p>}
+            <div ref={resultRef} className="result-anchor">
+              {result && (
+                <ResultCard
+                  key={result.tracking_id}
+                  data={result}
+                  onOpenTrack={openTrack}
+                  onReset={() => { setResult(null); window.scrollTo({ top: 0 }); }}
+                />
+              )}
+            </div>
+          </>
         )}
 
         <footer className="foot">

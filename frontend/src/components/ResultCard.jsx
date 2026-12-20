@@ -1,9 +1,12 @@
 import { useState } from "react";
+import SendPanel from "./SendPanel.jsx";
 
-export default function ResultCard({ data, onReset }) {
+export default function ResultCard({ data, onReset, onOpenTrack }) {
   const [lang, setLang] = useState("bn");
   const [copied, setCopied] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
   const [done, setDone] = useState({});
+  const [sent, setSent] = useState(null);
   const { department: d } = data;
   const letter = lang === "bn" ? data.complaint_bn : data.complaint_en;
 
@@ -13,6 +16,13 @@ export default function ResultCard({ data, onReset }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch { /* clipboard blocked: user can select the text manually */ }
+  }
+  async function copyId() {
+    try {
+      await navigator.clipboard.writeText(data.tracking_id);
+      setIdCopied(true);
+      setTimeout(() => setIdCopied(false), 1800);
+    } catch { /* clipboard blocked */ }
   }
 
   function download() {
@@ -51,6 +61,20 @@ export default function ResultCard({ data, onReset }) {
         </div>
       </div>
 
+      {data.tracking_id && (
+        <div className="tidbox">
+          <div>
+            <p className="plate-label">Your tracking ID</p>
+            <p className="tid"><code>{data.tracking_id}</code></p>
+            <p className="hint">Saved on this device. Keep the ID to check progress from anywhere.</p>
+          </div>
+          <div className="row">
+            <button className="ghost" onClick={copyId}>{idCopied ? "Copied" : "Copy ID"}</button>
+            <button className="ghost" onClick={() => onOpenTrack(data.tracking_id)}>Track</button>
+          </div>
+        </div>
+      )}
+
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={lang === "bn"} onClick={() => setLang("bn")}>বাংলা</button>
         <button role="tab" aria-selected={lang === "en"} onClick={() => setLang("en")}>English</button>
@@ -61,6 +85,17 @@ export default function ResultCard({ data, onReset }) {
           <pre className="face letter" lang="bn" aria-hidden={lang !== "bn"}>{data.complaint_bn}</pre>
           <pre className="face back letter" lang="en" aria-hidden={lang !== "en"}>{data.complaint_en}</pre>
         </div>
+      </div>
+
+      <div className="sendzone">
+        {sent ? (
+          <div className="status sentok" role="status">
+            <p><strong>Sent.</strong> Complaint <code>{sent.tracking_id}</code> was emailed to {d.authority}. Replies will reach the email you entered.</p>
+            <button className="ghost" onClick={() => onOpenTrack(sent.tracking_id)}>See progress</button>
+          </div>
+        ) : (
+          <SendPanel trackingId={data.tracking_id} canSend={data.can_send} sendTo={data.send_to} authority={d.authority} onSent={setSent} />
+        )}
       </div>
 
       <div className="row">
