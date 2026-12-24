@@ -29,8 +29,8 @@ function hint(len) {
   return "That is enough detail.";
 }
 
-export default function ComplaintInput({ onSubmit, loading }) {
-  const [text, setText] = useState("");
+export default function ComplaintInput({ onSubmit, loading, initialText = "" }) {
+  const [text, setText] = useState(initialText);
   const [issue, setIssue] = useState(null);
   const [lang, setLang] = useState("en"); // language of the starter sentence
   const areaRef = useRef(null);

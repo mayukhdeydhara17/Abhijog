@@ -6,7 +6,17 @@ import SkylineScene from "./components/SkylineScene.jsx";
 import GarbageScene from "./components/GarbageScene.jsx";
 import Stages from "./components/Stages.jsx";
 import TrackPage from "./components/TrackPage.jsx";
+import { Departments, HowItWorks, Dashboard } from "./components/Pages.jsx";
 import { burst, setMode } from "./fx.js";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
+import { useMotion, scrollToEl, SplitText } from "./anim/anim.jsx";
+
+const slide = {
+  initial: { opacity: 0, y: 28 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -16 },
+  transition: { duration: 0.3 },
+};
 
 const MKEY = "abhijog.particles";
 
@@ -20,12 +30,13 @@ export default function App() {
   const [still, setStill] = useState(() => {
     try { return localStorage.getItem(MKEY) === "off"; } catch { return false; }
   });
+  const [starter, setStarter] = useState("");
   const resultRef = useRef(null);
 
+  useMotion(still);
+
   useEffect(() => {
-    if (!result) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    resultRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    if (result) scrollToEl(resultRef.current, still);
   }, [result]);
 
   function toggleMotion() {
@@ -37,6 +48,12 @@ export default function App() {
   function openTrack(id = "") {
     setTrackId(id);
     setView("track");
+    window.scrollTo({ top: 0 });
+  }
+
+  function go(next, text = "") {
+    setStarter(text);
+    setView(next);
     window.scrollTo({ top: 0 });
   }
 
@@ -77,7 +94,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion={still ? "always" : "user"}>
       <SkylineScene still={still} />
       <GarbageScene still={still} />
       <button className="ghost motion" aria-pressed={!still} onClick={toggleMotion}>
@@ -87,42 +104,61 @@ export default function App() {
       <main className="page">
         <header className="masthead" onPointerMove={tilt}>
           <h1 lang="bn">অভিযোগ</h1>
-          <p className="name">Abhijog</p>
+          <p className="name"><SplitText text="Abhijog" still={still} /></p>
           <p className="lede">
             Tell us the problem in one sentence. We find the right Kolkata authority and write the complaint for you.
           </p>
         </header>
 
         <nav className="topnav" aria-label="Pages">
-          <button className="ghost" aria-pressed={view === "home"} onClick={() => setView("home")}>New complaint</button>
+          <button className="ghost" aria-pressed={view === "home"} onClick={() => go("home")}>New complaint</button>
           <button className="ghost" aria-pressed={view === "track"} onClick={() => openTrack("")}>Track a complaint</button>
+          {[["departments", "Departments"], ["how", "How it works"], ["dashboard", "My dashboard"]].map(([id, label]) => (
+            <button key={id} className="ghost" aria-pressed={view === id} onClick={() => go(id)}>{label}</button>
+          ))}
         </nav>
 
-        {view === "track" ? (
+        <AnimatePresence mode="wait">
+        {view === "departments" ? (
+          <motion.div key="departments" {...slide}><Departments onStart={(text) => go("home", text)} /></motion.div>
+        ) : view === "how" ? (
+          <motion.div key="how" {...slide}><HowItWorks /></motion.div>
+        ) : view === "dashboard" ? (
+          <motion.div key="dashboard" {...slide}><Dashboard onOpen={openTrack} onNew={() => go("home")} /></motion.div>
+        ) : view === "track" ? (
+          <motion.div key="track" {...slide}>
           <TrackPage key={trackId} initialId={trackId} onNew={() => setView("home")} />
+          </motion.div>
         ) : (
-          <>
-            <ComplaintInput onSubmit={onSubmit} loading={loading} />
+          <motion.div key="home" {...slide}>
+            <ComplaintInput initialText={starter} onSubmit={onSubmit} loading={loading} />
 
-            {loading && <Stages stage={stage} />}
-            {error && <p className="status error" role="alert">{error}</p>}
+            {loading && <motion.div {...slide}><Stages stage={stage} /></motion.div>}
+            {error && (
+              <motion.div key={error} animate={{ x: [0, -10, 10, -6, 6, 0] }}>
+                <p className="status error" role="alert">{error}</p>
+              </motion.div>
+            )}
             <div ref={resultRef} className="result-anchor">
               {result && (
+                <motion.div key={result.tracking_id} {...slide}>
                 <ResultCard
                   key={result.tracking_id}
                   data={result}
                   onOpenTrack={openTrack}
                   onReset={() => { setResult(null); window.scrollTo({ top: 0 }); }}
                 />
+                </motion.div>
               )}
             </div>
-          </>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         <footer className="foot">
           Drafts are suggestions. Read the letter and check the contact details before sending.
         </footer>
       </main>
-    </>
+    </MotionConfig>
   );
 }

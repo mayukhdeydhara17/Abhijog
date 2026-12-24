@@ -1,0 +1,13 @@
+[
+  {"id": "streetlight", "label_en": "Streetlight not working", "authority": "Kolkata Municipal Corporation (KMC), Lighting Department", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention the pole number or nearest landmark."},
+  {"id": "garbage", "label_en": "Garbage or waste not collected", "authority": "Kolkata Municipal Corporation (KMC), Solid Waste Management", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention the ward number if known."},
+  {"id": "waterlogging", "label_en": "Waterlogging or blocked drain", "authority": "Kolkata Municipal Corporation (KMC), Drainage Department", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention how long the water has stayed and which road is affected."},
+  {"id": "water_supply", "label_en": "Drinking water supply problem", "authority": "Kolkata Municipal Corporation (KMC), Water Supply", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention the time of day when supply fails."},
+  {"id": "electricity", "label_en": "Power supply problem", "authority": "CESC Limited", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Keep your consumer number ready."},
+  {"id": "road_damage", "label_en": "Pothole or damaged road", "authority": "Kolkata Municipal Corporation (KMC), Roads Department", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Take a photo and note the nearest crossing."},
+  {"id": "noise", "label_en": "Noise nuisance", "authority": "Kolkata Police", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Note the time and source of the noise."},
+  {"id": "stray_animals", "label_en": "Stray animal problem", "authority": "Kolkata Municipal Corporation (KMC), Animal Resource Development", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention the location and number of animals."},
+  {"id": "illegal_construction", "label_en": "Illegal construction", "authority": "Kolkata Municipal Corporation (KMC), Building Department", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Give the full address and what is being built."},
+  {"id": "mosquito_health", "label_en": "Mosquito or public health hazard", "authority": "Kolkata Municipal Corporation (KMC), Health Department", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Mention stagnant water or dumping nearby."},
+  {"id": "other", "label_en": "Other civic issue", "authority": "Kolkata Municipal Corporation (KMC), Citizen Services", "email": "", "contact": "VERIFY: official helpline or portal", "notes": "Describe the problem and location clearly."}
+]

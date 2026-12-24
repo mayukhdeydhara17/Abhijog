@@ -247,3 +247,20 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .
 .steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 18px; padding: 0; counter-reset: step; }
 .steps li { position: relative; padding-top: 12px; font-size: .82rem; text-align: center; color: var(--dove-soft); border-top: 4px solid var(--dove-line); }
 .steps li.on { color: var(--dove); border-top-color: var(--fuchsia); font-weight: 600; }
+
+/* extra pages */
+.page { max-width: 880px; }
+.page > .masthead ~ * .input, .page .result, .page .foot { max-width: 100%; }
+.search { width: 100%; font: inherit; color: var(--dove); background: var(--walnut-deep); border: 1px solid var(--dove-line); border-radius: 3px; padding: 10px 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+.card { background-color: rgba(42, 29, 22, .82); border: 1px solid var(--dove-line); border-radius: 4px; padding: 16px 18px; }
+.card h3 { margin: 0 0 4px; }
+.who-handles { color: var(--fuchsia); font-weight: 600; }
+.flow { list-style: none; padding: 0; display: grid; gap: 10px; border-left: 3px solid var(--fuchsia); padding-left: 16px; }
+.faq { margin-bottom: 8px; }
+.faq > button { width: 100%; text-align: left; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats strong { display: block; font-size: 2.4rem; color: var(--fuchsia); line-height: 1.2; }
+.bar { margin-bottom: 10px; }
+.bar i { display: block; height: 8px; background: var(--fuchsia); border-radius: 4px; }
+.recent { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-bottom: 8px; text-align: left; }

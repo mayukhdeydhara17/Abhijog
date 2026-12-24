@@ -1,0 +1,6 @@
+.fx-progress { position: fixed; inset: 0 0 auto; height: 3px; background: var(--fuchsia); transform: scaleX(0); transform-origin: left; z-index: 20; pointer-events: none; }
+.fx-spark { position: fixed; width: 5px; height: 5px; margin: -2px; border-radius: 50%; background: var(--fuchsia); pointer-events: none; z-index: 20; }
+.fx-char { display: inline-block; white-space: pre; }
+@media (hover: hover) {
+  .input, .tile, .plate, .citem, .tidbox, .card { background-image: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 45, 149, .14), transparent 70%); }
+}

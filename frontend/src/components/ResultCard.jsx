@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DecryptedText } from "../anim/anim.jsx";
 import SendPanel from "./SendPanel.jsx";
 
 export default function ResultCard({ data, onReset, onOpenTrack }) {
@@ -65,7 +66,7 @@ export default function ResultCard({ data, onReset, onOpenTrack }) {
         <div className="tidbox">
           <div>
             <p className="plate-label">Your tracking ID</p>
-            <p className="tid"><code>{data.tracking_id}</code></p>
+            <p className="tid"><DecryptedText text={data.tracking_id} /></p>
             <p className="hint">Saved on this device. Keep the ID to check progress from anywhere.</p>
           </div>
           <div className="row">
